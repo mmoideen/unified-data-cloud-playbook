@@ -1,0 +1,28 @@
+unified_data_cloud:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DATABASE_HOST', 'localhost') }}"
+      port: "{{ env_var('DATABASE_PORT', 5432) | int }}"
+      user: "{{ env_var('DATABASE_USER', 'udc_user') }}"
+      password: "{{ env_var('DATABASE_PASSWORD', 'changeme_in_production') }}"
+      dbname: "{{ env_var('DATABASE_NAME', 'unified_data_cloud') }}"
+      schema: analytics
+      threads: 4
+      keepalives_idle: 0
+      connect_timeout: 10
+      search_path: "public,hcm,finance,ai,analytics"
+
+    prod:
+      type: postgres
+      host: "{{ env_var('DATABASE_HOST') }}"
+      port: "{{ env_var('DATABASE_PORT') | int }}"
+      user: "{{ env_var('DATABASE_USER') }}"
+      password: "{{ env_var('DATABASE_PASSWORD') }}"
+      dbname: "{{ env_var('DATABASE_NAME') }}"
+      schema: analytics
+      threads: 8
+      keepalives_idle: 0
+      connect_timeout: 10
+      search_path: "public,hcm,finance,ai,analytics"

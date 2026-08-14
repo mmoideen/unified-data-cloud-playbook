@@ -1,0 +1,119 @@
+version: 2
+
+models:
+  - name: employees
+    description: Core employee master data with department information
+    columns:
+      - name: employee_id
+        description: Unique identifier for employee
+        tests:
+          - unique
+          - not_null
+      - name: email
+        description: Employee email address
+        tests:
+          - not_null
+      - name: employment_status
+        description: Current employment status
+        tests:
+          - accepted_values:
+              values: ['ACTIVE', 'ON_LEAVE', 'TERMINATED', 'SUSPENDED']
+      - name: tenure_days
+        description: Number of days employed (or was employed)
+        tests:
+          - not_null
+
+  - name: org_hierarchy
+    description: Organizational hierarchy with recursive parent-child relationships
+    columns:
+      - name: department_id
+        description: Unique identifier for department
+        tests:
+          - unique
+          - not_null
+      - name: level
+        description: Depth level in organizational tree (1 is top level)
+        tests:
+          - not_null
+      - name: path
+        description: Full hierarchical path from root to this department
+      - name: actual_head_count
+        description: Current number of employees in department
+        tests:
+          - not_null
+
+  - name: transactions
+    description: Financial transactions with posting status and department enrichment
+    columns:
+      - name: transaction_id
+        description: Unique identifier for transaction
+        tests:
+          - unique
+          - not_null
+      - name: net_amount
+        description: Net transaction amount (debit minus credit)
+        tests:
+          - not_null
+      - name: posting_status
+        description: Current posting status
+        tests:
+          - accepted_values:
+              values: ['POSTED', 'UNPOSTED', 'FUTURE']
+
+  - name: budget_variance
+    description: Budget vs actual spend analysis by department and fiscal year
+    columns:
+      - name: department_id
+        description: Department identifier
+        tests:
+          - not_null
+      - name: fiscal_year
+        description: Fiscal year
+        tests:
+          - not_null
+      - name: variance_amount
+        description: Budget minus actual spend
+      - name: budget_status
+        description: Budget health indicator
+        tests:
+          - accepted_values:
+              values: ['ON_TRACK', 'AT_RISK', 'OVER_BUDGET']
+
+  - name: employee_insights
+    description: AI-generated insights about employee performance and positioning
+    columns:
+      - name: employee_id
+        description: Employee identifier
+        tests:
+          - unique
+          - not_null
+      - name: compensation_band
+        description: Compensation level relative to department
+        tests:
+          - accepted_values:
+              values: ['LOW_EARNER', 'AVERAGE', 'HIGH_EARNER']
+      - name: tenure_category
+        description: Employee tenure categorization
+        tests:
+          - accepted_values:
+              values: ['NEW_HIRE', 'RAMPING', 'ESTABLISHED', 'VETERAN']
+      - name: skill_assessment
+        description: Skill level assessment relative to department
+        tests:
+          - accepted_values:
+              values: ['SKILL_GAP', 'ADEQUATE', 'HIGHLY_SKILLED']
+
+  - name: unified_employee_finance
+    description: Unified mart combining employee, insight, and financial data
+    columns:
+      - name: employee_id
+        description: Employee identifier
+        tests:
+          - unique
+          - not_null
+      - name: full_name
+        description: Employee full name
+        tests:
+          - not_null
+      - name: dept_budget_status
+        description: Current budget status of employee's department

@@ -1,0 +1,53 @@
+name: 'unified_data_cloud'
+version: '1.0.0'
+config-version: 2
+
+profile: 'unified_data_cloud'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+  - "logs"
+
+models:
+  unified_data_cloud:
+    +materialized: table
+    +schema: analytics
+    staging:
+      +materialized: view
+      +schema: staging
+    hcm:
+      +materialized: table
+      +schema: hcm
+    finance:
+      +materialized: table
+      +schema: finance
+    ai:
+      +materialized: table
+      +schema: ai
+    mart:
+      +materialized: table
+      +schema: mart
+
+seeds:
+  unified_data_cloud:
+    +schema: seeds
+
+snapshots:
+  unified_data_cloud:
+    +target_schema: snapshots
+    +strategy: timestamp
+    +updated_at: updated_at
+
+on-run-start:
+  - "{{ log('Starting dbt run for unified data cloud', info=True) }}"
+
+on-run-end:
+  - "{{ log('Completed dbt run for unified data cloud', info=True) }}"

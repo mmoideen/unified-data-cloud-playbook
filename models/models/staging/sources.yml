@@ -1,0 +1,68 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw source data loaded from external systems
+    database: unified_data_cloud
+    schema: public
+    tables:
+      - name: employees
+        description: Employee master data from HRIS
+        columns:
+          - name: employee_id
+            description: Unique identifier for employee
+            tests:
+              - unique
+              - not_null
+          - name: email
+            description: Employee email address
+            tests:
+              - not_null
+          - name: hire_date
+            description: Date employee was hired
+            tests:
+              - not_null
+
+      - name: departments
+        description: Department organizational structure
+        columns:
+          - name: department_id
+            description: Unique identifier for department
+            tests:
+              - unique
+              - not_null
+          - name: department_name
+            description: Department name
+            tests:
+              - not_null
+
+      - name: transactions
+        description: Financial transactions from ERP system
+        columns:
+          - name: transaction_id
+            description: Unique identifier for transaction
+            tests:
+              - unique
+              - not_null
+          - name: transaction_date
+            description: Date of transaction
+            tests:
+              - not_null
+
+      - name: skills
+        description: Employee skills and competencies
+        columns:
+          - name: skill_id
+            description: Unique identifier for skill
+            tests:
+              - unique
+              - not_null
+
+      - name: ai_artifacts
+        description: AI-generated insights and predictions
+        columns:
+          - name: artifact_id
+            description: Unique identifier for AI artifact
+            tests:
+              - unique
+              - not_null

@@ -1,0 +1,79 @@
+You are scaffolding a production-ready open-source project called "unified-data-cloud-playbook".
+
+This is a technical playbook and reference implementation for building a Workday-like unified data cloud. It demonstrates how HCM, Finance, and AI data flows through a single connected model, exposed via MCP servers to agents. Designed to be showcased on GitHub to demonstrate enterprise data architecture and integration skills.
+
+Create the complete project structure in the current directory (~/Software Development/unified-data-cloud-playbook). Initialize it as a proper production repo.
+
+REQUIRED DELIVERABLES:
+
+1. PROJECT STRUCTURE
+   - models/ : Canonical data model definitions (dbt models, SQL schemas)
+   - mcp_servers/ : MCP servers exposing data to agents (employee, finance, analytics)
+   - pipelines/ : ETL/ELT pipelines with data quality gates
+   - packages/ : Shared schemas, validation, lineage tracking
+   - docs/ : Architecture Decision Records, integration patterns, runbooks
+   - infra/ : Docker Compose, Terraform modules, local dev setup
+   - templates/ : Partner accelerator templates (clone-and-customize)
+   - scripts/ : Setup, seed data, health checks
+
+2. CORE COMPONENTS (all functional, not stubs)
+   a) Canonical Data Model
+      - SQL schemas for unified HCM/Finance/AI entities
+      - dbt models with tests and documentation
+      - Entity relationships (employees, orgs, payroll, budgets, ai_artifacts)
+      - Data lineage tracking between source and consumption
+   b) MCP Servers
+      - Employee MCP server: query employee data, org hierarchy, skills
+      - Finance MCP server: query budgets, transactions, variance
+      - Analytics MCP server: query AI-generated insights, predictions
+      - Each server with JSON Schema validation, auth, and audit logging
+   c) ETL/ELT Pipelines
+      - Extract from mock source systems (CSV, API)
+      - Transform with Pydantic validation and quality checks
+      - Load into PostgreSQL with SCD Type 2 support
+      - Great Expectations or custom quality gates
+   d) Partner Accelerator Templates
+      - Template system: clone this repo, swap schema, deploy
+      - Terraform module template for AWS deployment
+      - CI/CD pipeline template
+      - Getting Started guide for partner architects
+
+3. TECH STACK
+   - Python 3.12+ with type hints everywhere
+   - dbt for data transformations
+   - PostgreSQL for data warehouse
+   - Pydantic v2 for validation
+   - MCP SDK for server implementation
+   - pytest with 90%+ coverage target
+   - ruff + mypy for linting
+   - Docker + Docker Compose for local dev
+   - Terraform for infra templates
+
+4. DOCUMENTATION
+   - README.md for CTO audience: outcomes, architectural implications, risk posture
+   - docs/adr/ : At least 3 ADRs (Why dbt, Why MCP for Data, Data Governance Model)
+   - docs/runbooks/ : Local setup, deployment, data quality incident response
+   - docs/patterns/ : Integration patterns, data contracts, lineage best practices
+   - docs/api/ : MCP server capability docs
+
+5. QUALITY GATES
+   - Makefile with targets: install, test, lint, format, typecheck, run, dbt-build, seed
+   - pyproject.toml with all tool configs
+   - .env.example with all required variables
+   - GitHub Actions workflow for CI (test + lint + typecheck + dbt docs generate)
+   - Comprehensive .gitignore
+
+6. DEMO DATA
+   - Seed scripts with realistic employee, finance, and AI artifact data
+   - A demo script that runs end-to-end: extract → transform → load → query via MCP
+
+RULES:
+- No em dashes anywhere in code, comments, or docs. Use periods, commas, or semicolons.
+- All code must be traceable and production-quality. No TODO stubs. If something is not fully implemented, leave a clear comment explaining the design and what remains.
+- Use active voice in documentation.
+- Every Python file must have type hints on all public functions.
+- Write tests for all core modules.
+- Do not use wildcard imports.
+- Keep the project focused and cohesive. Do not over-engineer.
+
+Work systematically. Complete each component before moving to the next. Report what you have built as you go.
