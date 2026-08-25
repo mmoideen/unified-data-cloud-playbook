@@ -3,12 +3,20 @@
 import logging
 import os
 import sys
-from typing import Optional
+from typing import Any
 
 import structlog
 
+DEFAULT_LOG_LEVEL = "INFO"
 
-def setup_logging(service_name: str, log_level: Optional[str] = None) -> None:
+
+def _resolve_level(level_name: str) -> int:
+    """Map a log level name to its numeric value, falling back to INFO."""
+    level = logging.getLevelName(level_name.upper())
+    return level if isinstance(level, int) else logging.INFO
+
+
+def setup_logging(service_name: str, log_level: str | None = None) -> None:
     """
     Configure structured logging for MCP servers.
 
@@ -16,16 +24,18 @@ def setup_logging(service_name: str, log_level: Optional[str] = None) -> None:
         service_name: Name of the service
         log_level: Log level (DEBUG, INFO, WARNING, ERROR, CRITICAL)
     """
-    level = log_level or os.getenv("LOG_LEVEL", "INFO")
+    level = log_level or os.getenv("LOG_LEVEL") or DEFAULT_LOG_LEVEL
     log_format = os.getenv("LOG_FORMAT", "json")
+    numeric_level = _resolve_level(level)
 
     logging.basicConfig(
         format="%(message)s",
         stream=sys.stdout,
-        level=getattr(logging, level.upper()),
+        level=numeric_level,
+        force=True,
     )
 
-    processors = [
+    processors: list[Any] = [
         structlog.contextvars.merge_contextvars,
         structlog.processors.add_log_level,
         structlog.processors.TimeStamper(fmt="iso"),
@@ -39,9 +49,7 @@ def setup_logging(service_name: str, log_level: Optional[str] = None) -> None:
 
     structlog.configure(
         processors=processors,
-        wrapper_class=structlog.make_filtering_bound_logger(
-            getattr(logging, level.upper())
-        ),
+        wrapper_class=structlog.make_filtering_bound_logger(numeric_level),
         context_class=dict,
         logger_factory=structlog.PrintLoggerFactory(),
         cache_logger_on_first_use=True,

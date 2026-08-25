@@ -177,15 +177,14 @@ import asyncio
 from mcp import ClientSession
 from mcp.client.stdio import stdio_client
 
+
 async def test_employee_server():
-    async with stdio_client(
-        command="python",
-        args=["-m", "mcp_servers.employee"]
-    ) as (read, write):
+    async with stdio_client(command="python", args=["-m", "mcp_servers.employee"]) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
             tools = await session.list_tools()
             print(f"Available tools: {[t.name for t in tools]}")
+
 
 asyncio.run(test_employee_server())
 ```

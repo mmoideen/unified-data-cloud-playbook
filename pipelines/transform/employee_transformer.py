@@ -1,13 +1,11 @@
 """Employee data transformer with validation."""
 
 import logging
-from datetime import datetime
 from typing import Any
 
 import pandas as pd
-from pydantic import ValidationError
 
-from packages.schemas.employee import Employee, EmployeeCreate
+from packages.schemas.employee import EmployeeCreate
 from packages.validation.validator import DataValidator
 from pipelines.transform.base_transformer import BaseTransformer
 
@@ -48,10 +46,8 @@ class EmployeeTransformer(BaseTransformer):
         for idx, row in df.iterrows():
             try:
                 # Attempt to validate against schema
-                employee_data = row.to_dict()
-                is_valid, error_msg = self.validator.validate_model(
-                    employee_data, EmployeeCreate
-                )
+                employee_data = {str(column): value for column, value in row.to_dict().items()}
+                is_valid, error_msg = self.validator.validate_model(employee_data, EmployeeCreate)
 
                 if is_valid:
                     validated_rows.append(employee_data)
@@ -60,7 +56,7 @@ class EmployeeTransformer(BaseTransformer):
                     logger.warning(f"Validation failed for row {idx}: {error_msg}")
 
             except Exception as e:
-                errors.append({"row": idx, "data": row.to_dict(), "error": str(e)})
+                errors.append({"row": idx, "data": dict(row.to_dict()), "error": str(e)})
                 logger.error(f"Error processing row {idx}: {e}")
 
         if errors:

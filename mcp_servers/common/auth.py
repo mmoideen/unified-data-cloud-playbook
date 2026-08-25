@@ -1,8 +1,8 @@
 """Authentication and authorization utilities."""
 
+import hmac
 import logging
 import os
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ def verify_api_key(api_key: str) -> bool:
         logger.error("MCP_API_KEY environment variable not set")
         return False
 
-    is_valid = api_key == expected_key
+    is_valid = hmac.compare_digest(api_key, expected_key)
     if not is_valid:
         logger.warning("Invalid API key provided")
 
@@ -38,7 +38,7 @@ def verify_api_key(api_key: str) -> bool:
 class AuthMiddleware:
     """Middleware for MCP server authentication."""
 
-    def __init__(self, api_key: Optional[str] = None) -> None:
+    def __init__(self, api_key: str | None = None) -> None:
         """
         Initialize auth middleware.
 
@@ -65,4 +65,4 @@ class AuthMiddleware:
             logger.error("API key not configured")
             return False
 
-        return provided_key == self.api_key
+        return hmac.compare_digest(provided_key, self.api_key)

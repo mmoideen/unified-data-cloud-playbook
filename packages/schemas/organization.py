@@ -2,7 +2,6 @@
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -13,8 +12,8 @@ class DepartmentBase(BaseModel):
 
     department_name: str = Field(..., min_length=1, max_length=200)
     department_code: str = Field(..., min_length=1, max_length=50)
-    parent_department_id: Optional[UUID] = None
-    cost_center_id: Optional[str] = Field(None, max_length=50)
+    parent_department_id: UUID | None = None
+    cost_center_id: str | None = Field(None, max_length=50)
     head_count: int = Field(default=0, ge=0)
     budget_amount: Decimal = Field(default=Decimal("0.00"), ge=0, decimal_places=2)
     fiscal_year: int = Field(..., ge=2000, le=2100)

@@ -3,16 +3,15 @@
 import json
 import logging
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
 
-class NodeType(str, Enum):
+class NodeType(StrEnum):
     """Type of lineage node."""
 
     SOURCE = "SOURCE"
@@ -29,8 +28,8 @@ class LineageNode(BaseModel):
     node_id: str = Field(..., min_length=1)
     node_type: NodeType
     name: str
-    schema_name: Optional[str] = None
-    description: Optional[str] = None
+    schema_name: str | None = None
+    description: str | None = None
     metadata: dict[str, str] = Field(default_factory=dict)
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
@@ -40,7 +39,7 @@ class LineageEdge(BaseModel):
 
     source_node_id: str
     target_node_id: str
-    transformation: Optional[str] = None
+    transformation: str | None = None
     metadata: dict[str, str] = Field(default_factory=dict)
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
@@ -48,7 +47,7 @@ class LineageEdge(BaseModel):
 class LineageTracker:
     """Track and visualize data lineage."""
 
-    def __init__(self, output_path: Optional[Path] = None) -> None:
+    def __init__(self, output_path: Path | None = None) -> None:
         """
         Initialize the lineage tracker.
 
@@ -78,12 +77,16 @@ class LineageTracker:
 
     def get_upstream(self, node_id: str) -> list[LineageNode]:
         """Get all upstream dependencies for a node."""
-        upstream_ids = {edge.source_node_id for edge in self.edges if edge.target_node_id == node_id}
+        upstream_ids = {
+            edge.source_node_id for edge in self.edges if edge.target_node_id == node_id
+        }
         return [self.nodes[nid] for nid in upstream_ids if nid in self.nodes]
 
     def get_downstream(self, node_id: str) -> list[LineageNode]:
         """Get all downstream consumers of a node."""
-        downstream_ids = {edge.target_node_id for edge in self.edges if edge.source_node_id == node_id}
+        downstream_ids = {
+            edge.target_node_id for edge in self.edges if edge.source_node_id == node_id
+        }
         return [self.nodes[nid] for nid in downstream_ids if nid in self.nodes]
 
     def get_full_lineage(self, node_id: str) -> dict[str, list[LineageNode]]:
@@ -93,7 +96,9 @@ class LineageTracker:
             "downstream": self._get_recursive_downstream(node_id),
         }
 
-    def _get_recursive_upstream(self, node_id: str, visited: Optional[set[str]] = None) -> list[LineageNode]:
+    def _get_recursive_upstream(
+        self, node_id: str, visited: set[str] | None = None
+    ) -> list[LineageNode]:
         """Recursively get all upstream nodes."""
         if visited is None:
             visited = set()
@@ -110,7 +115,9 @@ class LineageTracker:
 
         return result
 
-    def _get_recursive_downstream(self, node_id: str, visited: Optional[set[str]] = None) -> list[LineageNode]:
+    def _get_recursive_downstream(
+        self, node_id: str, visited: set[str] | None = None
+    ) -> list[LineageNode]:
         """Recursively get all downstream nodes."""
         if visited is None:
             visited = set()

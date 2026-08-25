@@ -1,7 +1,7 @@
 """Analytics MCP server implementation."""
 
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from mcp.server import Server
 from mcp.types import Tool
@@ -17,18 +17,18 @@ app = Server("analytics-mcp-server")
 class GetEmployeeInsightsParams(BaseModel):
     """Parameters for get_employee_insights tool."""
 
-    employee_id: Optional[str] = Field(None, description="Filter by employee ID")
-    department_id: Optional[str] = Field(None, description="Filter by department ID")
-    compensation_band: Optional[str] = Field(None, description="Filter by compensation band")
-    skill_assessment: Optional[str] = Field(None, description="Filter by skill assessment")
+    employee_id: str | None = Field(None, description="Filter by employee ID")
+    department_id: str | None = Field(None, description="Filter by department ID")
+    compensation_band: str | None = Field(None, description="Filter by compensation band")
+    skill_assessment: str | None = Field(None, description="Filter by skill assessment")
     limit: int = Field(default=100, ge=1, le=1000)
 
 
 class GetUnifiedDataParams(BaseModel):
     """Parameters for get_unified_employee_finance tool."""
 
-    employee_id: Optional[str] = Field(None, description="Filter by employee ID")
-    department_id: Optional[str] = Field(None, description="Filter by department ID")
+    employee_id: str | None = Field(None, description="Filter by employee ID")
+    department_id: str | None = Field(None, description="Filter by department ID")
     limit: int = Field(default=100, ge=1, le=1000)
 
 
@@ -52,7 +52,7 @@ async def list_tools() -> list[Tool]:
 @app.call_tool()
 async def call_tool(name: str, arguments: dict[str, Any]) -> list[Any]:
     """Execute an MCP tool."""
-    logger.info(f"Calling tool: {name}", arguments=arguments)
+    logger.info("Calling tool: %s with arguments: %s", name, arguments)
 
     if name == "get_employee_insights":
         return await get_employee_insights(arguments)
@@ -101,7 +101,7 @@ async def get_employee_insights(args: dict[str, Any]) -> list[dict[str, Any]]:
             skill_assessment,
             generated_at
         FROM ai.employee_insights
-        WHERE {' AND '.join(conditions)}
+        WHERE {" AND ".join(conditions)}
         ORDER BY full_name
         LIMIT %s
     """
@@ -148,7 +148,7 @@ async def get_unified_employee_finance(args: dict[str, Any]) -> list[dict[str, A
             dept_budget_status,
             pct_of_dept_budget
         FROM mart.unified_employee_finance
-        WHERE {' AND '.join(conditions)}
+        WHERE {" AND ".join(conditions)}
         ORDER BY full_name
         LIMIT %s
     """

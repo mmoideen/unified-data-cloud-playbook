@@ -1,11 +1,10 @@
 """Data quality gate orchestration."""
 
 import logging
-from typing import Any
 
 import pandas as pd
 
-from packages.validation.quality import DataQualityCheck, QualityCheckResult
+from packages.validation.quality import QualityCheckResult
 from packages.validation.validator import DataValidator
 
 logger = logging.getLogger(__name__)

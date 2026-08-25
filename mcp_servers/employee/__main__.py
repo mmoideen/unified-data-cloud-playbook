@@ -15,7 +15,7 @@ def main() -> None:
     setup_logging("employee-mcp-server")
     port = int(os.getenv("MCP_EMPLOYEE_SERVER_PORT", "8100"))
 
-    logger.info(f"Starting Employee MCP server on port {port}")
+    logger.info("Starting %s MCP server over stdio (configured port: %s)", "Employee", port)
     asyncio.run(serve(port))
 
 

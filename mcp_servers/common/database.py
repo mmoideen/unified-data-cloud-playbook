@@ -1,7 +1,7 @@
 """Database connection and query utilities."""
 
 import logging
-from typing import Any, Optional
+from typing import Any
 
 import psycopg2
 import psycopg2.extras
@@ -36,7 +36,7 @@ class DatabaseSettings(BaseSettings):
 class Database:
     """Database connection and query manager."""
 
-    def __init__(self, settings: Optional[DatabaseSettings] = None) -> None:
+    def __init__(self, settings: DatabaseSettings | None = None) -> None:
         """
         Initialize database connection.
 
@@ -44,7 +44,7 @@ class Database:
             settings: Database configuration settings
         """
         self.settings = settings or DatabaseSettings()
-        self._conn: Optional[psycopg2.extensions.connection] = None
+        self._conn: psycopg2.extensions.connection | None = None
 
     def connect(self) -> None:
         """Establish database connection."""
@@ -65,7 +65,7 @@ class Database:
             self._conn = None
             logger.info("Database connection closed")
 
-    def query(self, sql: str, params: Optional[tuple[Any, ...]] = None) -> list[dict[str, Any]]:
+    def query(self, sql: str, params: tuple[Any, ...] | None = None) -> list[dict[str, Any]]:
         """
         Execute a SELECT query and return results.
 
@@ -89,7 +89,7 @@ class Database:
             logger.error(f"Query failed: {e}")
             raise
 
-    def execute(self, sql: str, params: Optional[tuple[Any, ...]] = None) -> int:
+    def execute(self, sql: str, params: tuple[Any, ...] | None = None) -> int:
         """
         Execute an INSERT, UPDATE, or DELETE query.
 
@@ -126,7 +126,7 @@ class Database:
         self.disconnect()
 
 
-_db_instance: Optional[Database] = None
+_db_instance: Database | None = None
 
 
 def get_database() -> Database:

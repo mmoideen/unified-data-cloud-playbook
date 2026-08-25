@@ -30,9 +30,7 @@ class DataValidator:
         self.checks.append(check)
         logger.info(f"Added quality check: {check.check_id}")
 
-    def validate_dataframe(
-        self, df: pd.DataFrame, table_name: str
-    ) -> list[QualityCheckResult]:
+    def validate_dataframe(self, df: pd.DataFrame, table_name: str) -> list[QualityCheckResult]:
         """
         Execute all quality checks on a DataFrame.
 
@@ -54,9 +52,7 @@ class DataValidator:
 
         return results
 
-    def _execute_check(
-        self, df: pd.DataFrame, check: DataQualityCheck
-    ) -> QualityCheckResult:
+    def _execute_check(self, df: pd.DataFrame, check: DataQualityCheck) -> QualityCheckResult:
         """Execute a single quality check on a DataFrame."""
         total_rows = len(df)
         failed_rows = 0
@@ -69,15 +65,14 @@ class DataValidator:
                 failed_mask = ~df[check.column_name].notna()
                 failed_rows = failed_mask.sum()
                 if failed_rows > 0:
-                    sample_failures = (
-                        df[failed_mask].head(5).to_dict(orient="records")
-                    )
+                    sample_failures = [
+                        {str(column): value for column, value in row.items()}
+                        for row in df[failed_mask].head(5).to_dict(orient="records")
+                    ]
             else:
                 # Table-level check - evaluate SQL-like rule
                 # This is simplified; a production implementation would use SQLAlchemy
-                logger.warning(
-                    f"Table-level check {check.check_id} not fully implemented"
-                )
+                logger.warning(f"Table-level check {check.check_id} not fully implemented")
 
             pass_rate = (total_rows - failed_rows) / total_rows if total_rows > 0 else 1.0
             passed = pass_rate >= check.threshold

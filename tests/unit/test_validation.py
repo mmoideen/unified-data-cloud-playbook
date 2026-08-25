@@ -1,8 +1,6 @@
 """Tests for data validation."""
 
 import pandas as pd
-import pytest
-from uuid import uuid4
 
 from packages.validation.quality import DataQualityCheck, QualityCheckType
 from packages.validation.validator import DataValidator
@@ -43,10 +41,12 @@ class TestDataValidator:
         data_validator.add_check(check)
 
         # Valid data
-        df = pd.DataFrame({
-            "email": ["test1@example.com", "test2@example.com"],
-            "name": ["Alice", "Bob"],
-        })
+        df = pd.DataFrame(
+            {
+                "email": ["test1@example.com", "test2@example.com"],
+                "name": ["Alice", "Bob"],
+            }
+        )
 
         results = data_validator.validate_dataframe(df, "employees")
         assert len(results) == 1
@@ -68,10 +68,12 @@ class TestDataValidator:
         data_validator.add_check(check)
 
         # Invalid data with nulls
-        df = pd.DataFrame({
-            "email": ["test1@example.com", None, "test3@example.com"],
-            "name": ["Alice", "Bob", "Charlie"],
-        })
+        df = pd.DataFrame(
+            {
+                "email": ["test1@example.com", None, "test3@example.com"],
+                "name": ["Alice", "Bob", "Charlie"],
+            }
+        )
 
         results = data_validator.validate_dataframe(df, "employees")
         assert len(results) == 1
@@ -112,8 +114,9 @@ class TestQualityCheckResult:
 
     def test_quality_check_result_creation(self) -> None:
         """Test creating a quality check result."""
-        from packages.validation.quality import QualityCheckResult
         from datetime import datetime
+
+        from packages.validation.quality import QualityCheckResult
 
         result = QualityCheckResult(
             check_id="test_check",

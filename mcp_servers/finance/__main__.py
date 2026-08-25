@@ -15,7 +15,7 @@ def main() -> None:
     setup_logging("finance-mcp-server")
     port = int(os.getenv("MCP_FINANCE_SERVER_PORT", "8101"))
 
-    logger.info(f"Starting Finance MCP server on port {port}")
+    logger.info("Starting %s MCP server over stdio (configured port: %s)", "Finance", port)
     asyncio.run(serve(port))
 
 

@@ -2,14 +2,13 @@
 
 from datetime import date, datetime
 from decimal import Decimal
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
-class EmployeeStatus(str, Enum):
+class EmployeeStatus(StrEnum):
     """Employee employment status."""
 
     ACTIVE = "ACTIVE"
@@ -18,7 +17,7 @@ class EmployeeStatus(str, Enum):
     SUSPENDED = "SUSPENDED"
 
 
-class EmploymentType(str, Enum):
+class EmploymentType(StrEnum):
     """Type of employment arrangement."""
 
     FULL_TIME = "FULL_TIME"
@@ -33,12 +32,12 @@ class EmployeeBase(BaseModel):
     first_name: str = Field(..., min_length=1, max_length=100)
     last_name: str = Field(..., min_length=1, max_length=100)
     email: EmailStr
-    phone: Optional[str] = Field(None, max_length=20)
+    phone: str | None = Field(None, max_length=20)
     hire_date: date
     job_title: str = Field(..., min_length=1, max_length=200)
     department_id: UUID
-    manager_id: Optional[UUID] = None
-    location_id: Optional[UUID] = None
+    manager_id: UUID | None = None
+    location_id: UUID | None = None
     salary: Decimal = Field(..., ge=0, decimal_places=2)
     currency_code: str = Field(..., min_length=3, max_length=3)
     employment_type: EmploymentType
@@ -62,7 +61,7 @@ class Employee(EmployeeBase):
 
     employee_id: UUID
     employment_status: EmployeeStatus
-    termination_date: Optional[date] = None
+    termination_date: date | None = None
     tenure_days: int = Field(..., ge=0)
     created_at: datetime
     updated_at: datetime
