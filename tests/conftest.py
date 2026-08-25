@@ -1,14 +1,12 @@
 """Pytest configuration and fixtures."""
 
 import os
+from collections.abc import Generator
 from pathlib import Path
-from typing import Generator
 from uuid import uuid4
 
 import pandas as pd
 import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.engine import Engine
 
 from mcp_servers.common.database import Database, DatabaseSettings
 from packages.validation.validator import DataValidator
@@ -38,29 +36,31 @@ def test_database(test_db_settings: DatabaseSettings) -> Generator[Database, Non
 @pytest.fixture
 def sample_employee_data() -> pd.DataFrame:
     """Sample employee DataFrame for testing."""
-    return pd.DataFrame([
-        {
-            "employee_id": uuid4(),
-            "first_name": "John",
-            "last_name": "Doe",
-            "email": "john.doe@company.com",
-            "phone": "+1-555-0100",
-            "hire_date": pd.Timestamp("2023-01-15"),
-            "termination_date": None,
-            "employment_status": "ACTIVE",
-            "job_title": "Software Engineer",
-            "department_id": uuid4(),
-            "manager_id": None,
-            "location_id": uuid4(),
-            "salary": 100000.00,
-            "currency_code": "USD",
-            "employment_type": "FULL_TIME",
-            "work_schedule": "STANDARD",
-            "created_at": pd.Timestamp.now(),
-            "updated_at": pd.Timestamp.now(),
-            "is_deleted": False,
-        }
-    ])
+    return pd.DataFrame(
+        [
+            {
+                "employee_id": uuid4(),
+                "first_name": "John",
+                "last_name": "Doe",
+                "email": "john.doe@company.com",
+                "phone": "+1-555-0100",
+                "hire_date": pd.Timestamp("2023-01-15"),
+                "termination_date": None,
+                "employment_status": "ACTIVE",
+                "job_title": "Software Engineer",
+                "department_id": uuid4(),
+                "manager_id": None,
+                "location_id": uuid4(),
+                "salary": 100000.00,
+                "currency_code": "USD",
+                "employment_type": "FULL_TIME",
+                "work_schedule": "STANDARD",
+                "created_at": pd.Timestamp.now(),
+                "updated_at": pd.Timestamp.now(),
+                "is_deleted": False,
+            }
+        ]
+    )
 
 
 @pytest.fixture

@@ -1,7 +1,8 @@
 """Tests for lineage tracking."""
 
-import pytest
 from pathlib import Path
+
+import pytest
 
 from packages.lineage.tracker import LineageEdge, LineageNode, LineageTracker, NodeType
 
@@ -76,7 +77,9 @@ class TestLineageTracker:
         tracker = LineageTracker(output_path=tmp_data_dir / "lineage.json")
 
         source = LineageNode(node_id="source", node_type=NodeType.SOURCE, name="source")
-        transform = LineageNode(node_id="transform", node_type=NodeType.TRANSFORMATION, name="transform")
+        transform = LineageNode(
+            node_id="transform", node_type=NodeType.TRANSFORMATION, name="transform"
+        )
         target = LineageNode(node_id="target", node_type=NodeType.TABLE, name="target")
 
         tracker.add_node(source)

@@ -1,15 +1,15 @@
 """Tests for Pydantic schemas."""
 
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
 from uuid import uuid4
 
 import pytest
 from pydantic import ValidationError
 
-from packages.schemas.employee import Employee, EmployeeCreate, EmployeeStatus, EmploymentType
-from packages.schemas.finance import Budget, BudgetStatus, Transaction, TransactionType
-from packages.schemas.organization import Department, DepartmentCreate
+from packages.schemas.employee import EmployeeCreate, EmploymentType
+from packages.schemas.finance import BudgetStatus, TransactionType
+from packages.schemas.organization import DepartmentCreate
 
 
 class TestEmployeeSchema:

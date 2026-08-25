@@ -1,8 +1,7 @@
 """Employee MCP server implementation."""
 
 import logging
-from datetime import datetime
-from typing import Any, Optional
+from typing import Any
 from uuid import UUID
 
 from mcp.server import Server
@@ -10,7 +9,6 @@ from mcp.types import Tool
 from pydantic import BaseModel, Field
 
 from mcp_servers.common.database import get_database
-from packages.schemas.employee import Employee
 
 logger = logging.getLogger(__name__)
 
@@ -26,16 +24,16 @@ class GetEmployeeParams(BaseModel):
 class SearchEmployeesParams(BaseModel):
     """Parameters for search_employees tool."""
 
-    query: Optional[str] = Field(None, description="Search query for name or email")
-    department_id: Optional[str] = Field(None, description="Filter by department ID")
-    employment_status: Optional[str] = Field(None, description="Filter by employment status")
+    query: str | None = Field(None, description="Search query for name or email")
+    department_id: str | None = Field(None, description="Filter by department ID")
+    employment_status: str | None = Field(None, description="Filter by employment status")
     limit: int = Field(default=100, ge=1, le=1000, description="Maximum results to return")
 
 
 class GetOrgHierarchyParams(BaseModel):
     """Parameters for get_org_hierarchy tool."""
 
-    department_id: Optional[str] = Field(None, description="Root department ID (null for full tree)")
+    department_id: str | None = Field(None, description="Root department ID (null for full tree)")
 
 
 @app.list_tools()
@@ -63,7 +61,7 @@ async def list_tools() -> list[Tool]:
 @app.call_tool()
 async def call_tool(name: str, arguments: dict[str, Any]) -> list[Any]:
     """Execute an MCP tool."""
-    logger.info(f"Calling tool: {name}", arguments=arguments)
+    logger.info("Calling tool: %s with arguments: %s", name, arguments)
 
     if name == "get_employee":
         return await get_employee(arguments)
@@ -150,7 +148,7 @@ async def search_employees(args: dict[str, Any]) -> list[dict[str, Any]]:
             salary,
             currency_code
         FROM hcm.employees
-        WHERE {' AND '.join(conditions)}
+        WHERE {" AND ".join(conditions)}
         ORDER BY full_name
         LIMIT %s
     """
@@ -180,7 +178,7 @@ async def get_org_hierarchy(args: dict[str, Any]) -> list[dict[str, Any]]:
                 total_compensation,
                 fiscal_year
             FROM hcm.org_hierarchy
-            WHERE id_path LIKE %s || '%'
+            WHERE id_path LIKE %s || '%%'
             ORDER BY id_path
         """
         results = db.query(sql, (params.department_id,))

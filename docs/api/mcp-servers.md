@@ -321,20 +321,16 @@ import asyncio
 from mcp import ClientSession
 from mcp.client.stdio import stdio_client
 
+
 async def query_employees():
-    async with stdio_client(
-        command="python",
-        args=["-m", "mcp_servers.employee"]
-    ) as (read, write):
+    async with stdio_client(command="python", args=["-m", "mcp_servers.employee"]) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
 
-            result = await session.call_tool(
-                "search_employees",
-                {"query": "jane", "limit": 5}
-            )
+            result = await session.call_tool("search_employees", {"query": "jane", "limit": 5})
 
             print(result)
+
 
 asyncio.run(query_employees())
 ```

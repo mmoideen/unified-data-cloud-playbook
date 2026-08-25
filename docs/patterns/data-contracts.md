@@ -101,6 +101,7 @@ import yaml
 from pydantic import BaseModel, Field
 from packages.validation.validator import DataValidator
 
+
 class DataContract(BaseModel):
     version: str
     owner: str
@@ -111,6 +112,7 @@ class DataContract(BaseModel):
     consumers: list[dict[str, str]]
     deprecation_policy: dict[str, Any]
 
+
 class ContractValidator:
     def load_contract(self, contract_path: Path) -> DataContract:
         """Load and validate contract definition."""
@@ -119,15 +121,13 @@ class ContractValidator:
         return DataContract(**contract_data)
 
     def validate_against_contract(
-        self,
-        df: pd.DataFrame,
-        contract: DataContract
+        self, df: pd.DataFrame, contract: DataContract
     ) -> tuple[bool, list[str]]:
         """Validate DataFrame against contract."""
         errors = []
 
         # Schema validation
-        expected_columns = {col['name'] for col in contract.schema['columns']}
+        expected_columns = {col["name"] for col in contract.schema["columns"]}
         actual_columns = set(df.columns)
 
         missing = expected_columns - actual_columns
@@ -135,16 +135,16 @@ class ContractValidator:
             errors.append(f"Missing columns: {missing}")
 
         # Type validation
-        for col_spec in contract.schema['columns']:
-            col_name = col_spec['name']
+        for col_spec in contract.schema["columns"]:
+            col_name = col_spec["name"]
             if col_name in df.columns:
                 # Validate type matches contract
                 # (Implementation depends on type mapping)
                 pass
 
         # Quality SLA validation
-        completeness = contract.quality_sla.get('completeness', {})
-        required_cols = completeness.get('required_columns', [])
+        completeness = contract.quality_sla.get("completeness", {})
+        required_cols = completeness.get("required_columns", [])
         for col in required_cols:
             null_count = df[col].isnull().sum()
             if null_count > 0:
@@ -175,8 +175,7 @@ class Pipeline:
         # Validate against contract before loading
         if self.contract:
             is_valid, errors = self.contract_validator.validate_against_contract(
-                transformed_df,
-                self.contract
+                transformed_df, self.contract
             )
 
             if not is_valid:
@@ -273,7 +272,7 @@ def monitor_contract_compliance():
                 severity="ERROR",
                 message=f"Contract violation in {contract.table_name}",
                 errors=errors,
-                owner=contract.owner
+                owner=contract.owner,
             )
 ```
 

@@ -44,8 +44,7 @@ class ClientAPIExtractor(BaseExtractor):
     async def extract(self) -> pd.DataFrame:
         # Fetch data from client API
         response = await httpx.get(
-            f"{self.api_url}/products",
-            headers={"Authorization": f"Bearer {self.api_key}"}
+            f"{self.api_url}/products", headers={"Authorization": f"Bearer {self.api_key}"}
         )
         return pd.DataFrame(response.json())
 ```
@@ -80,7 +79,7 @@ validator.add_check(
         rule="price > 0",
         threshold=1.0,
         severity="ERROR",
-        description="Product price must be positive"
+        description="Product price must be positive",
     )
 )
 ```

@@ -1,14 +1,40 @@
 """PostgreSQL data loader with SCD Type 2 support."""
 
 import logging
+import re
 from datetime import datetime
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Literal
 
 import pandas as pd
-from sqlalchemy import MetaData, Table, create_engine, insert, text
-from sqlalchemy.engine import Engine
+from sqlalchemy import create_engine, text
+
+if TYPE_CHECKING:
+    from sqlalchemy.engine import Engine
+
+IfExists = Literal["fail", "replace", "append"]
+
+IDENTIFIER_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
 logger = logging.getLogger(__name__)
+
+
+def validate_identifier(value: str, kind: str) -> str:
+    """
+    Validate a SQL identifier that has to be interpolated into a statement.
+
+    Args:
+        value: Identifier to validate
+        kind: Human readable identifier kind, used in the error message
+
+    Returns:
+        The validated identifier
+
+    Raises:
+        ValueError: If the identifier is not a bare alphanumeric identifier
+    """
+    if not IDENTIFIER_PATTERN.fullmatch(value):
+        raise ValueError(f"Invalid {kind}: {value!r}")
+    return value
 
 
 class PostgresLoader:
@@ -28,7 +54,7 @@ class PostgresLoader:
         """
         self.connection_string = connection_string
         self.enable_scd2 = enable_scd2
-        self.engine: Optional[Engine] = None
+        self.engine: Engine | None = None
 
     def connect(self) -> None:
         """Establish database connection."""
@@ -47,7 +73,7 @@ class PostgresLoader:
         df: pd.DataFrame,
         table_name: str,
         schema: str = "public",
-        if_exists: str = "append",
+        if_exists: IfExists = "append",
     ) -> int:
         """
         Load DataFrame into PostgreSQL table.
@@ -113,6 +139,10 @@ class PostgresLoader:
         """
         if not self.enable_scd2:
             return self.load(df, table_name, schema, if_exists="append")
+
+        validate_identifier(schema, "schema")
+        validate_identifier(table_name, "table name")
+        validate_identifier(primary_key, "primary key column")
 
         if not self.engine:
             self.connect()

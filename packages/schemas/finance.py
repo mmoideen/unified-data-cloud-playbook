@@ -2,14 +2,13 @@
 
 from datetime import date, datetime
 from decimal import Decimal
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 from uuid import UUID
 
 from pydantic import BaseModel, Field
 
 
-class TransactionType(str, Enum):
+class TransactionType(StrEnum):
     """Type of financial transaction."""
 
     PAYROLL = "PAYROLL"
@@ -19,7 +18,7 @@ class TransactionType(str, Enum):
     ADJUSTMENT = "ADJUSTMENT"
 
 
-class BudgetStatus(str, Enum):
+class BudgetStatus(StrEnum):
     """Budget health status."""
 
     ON_TRACK = "ON_TRACK"
@@ -36,13 +35,13 @@ class TransactionBase(BaseModel):
     debit_amount: Decimal = Field(default=Decimal("0.00"), ge=0, decimal_places=2)
     credit_amount: Decimal = Field(default=Decimal("0.00"), ge=0, decimal_places=2)
     currency_code: str = Field(..., min_length=3, max_length=3)
-    department_id: Optional[UUID] = None
-    cost_center_id: Optional[str] = Field(None, max_length=50)
-    project_id: Optional[UUID] = None
-    vendor_id: Optional[UUID] = None
+    department_id: UUID | None = None
+    cost_center_id: str | None = Field(None, max_length=50)
+    project_id: UUID | None = None
+    vendor_id: UUID | None = None
     description: str = Field(..., min_length=1, max_length=500)
-    reference_number: Optional[str] = Field(None, max_length=100)
-    posted_date: Optional[date] = None
+    reference_number: str | None = Field(None, max_length=100)
+    posted_date: date | None = None
     fiscal_period: int = Field(..., ge=1, le=12)
     fiscal_year: int = Field(..., ge=2000, le=2100)
 

@@ -1,13 +1,13 @@
 """Data quality check definitions."""
 
 from datetime import datetime
-from enum import Enum
-from typing import Any, Optional
+from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class QualityCheckType(str, Enum):
+class QualityCheckType(StrEnum):
     """Type of data quality check."""
 
     COMPLETENESS = "COMPLETENESS"
@@ -24,7 +24,7 @@ class DataQualityCheck(BaseModel):
     check_id: str = Field(..., min_length=1)
     check_type: QualityCheckType
     table_name: str
-    column_name: Optional[str] = None
+    column_name: str | None = None
     rule: str = Field(..., description="SQL or Python expression for the check")
     threshold: float = Field(default=0.95, ge=0.0, le=1.0)
     severity: str = Field(default="ERROR", pattern="^(ERROR|WARNING|INFO)$")
@@ -53,7 +53,7 @@ class QualityCheckResult(BaseModel):
     check_id: str
     check_type: QualityCheckType
     table_name: str
-    column_name: Optional[str] = None
+    column_name: str | None = None
     executed_at: datetime
     passed: bool
     total_rows: int = Field(..., ge=0)
@@ -61,7 +61,7 @@ class QualityCheckResult(BaseModel):
     pass_rate: float = Field(..., ge=0.0, le=1.0)
     threshold: float = Field(..., ge=0.0, le=1.0)
     severity: str
-    error_message: Optional[str] = None
+    error_message: str | None = None
     sample_failures: list[dict[str, Any]] = Field(default_factory=list)
 
     class Config:

@@ -1,14 +1,9 @@
 """Pipeline orchestration."""
 
 import logging
-from pathlib import Path
-from typing import Any, Optional
-
-import pandas as pd
+from typing import Any
 
 from packages.lineage.tracker import LineageEdge, LineageNode, LineageTracker, NodeType
-from packages.validation.quality import DataQualityCheck, QualityCheckType
-from packages.validation.validator import DataValidator
 from pipelines.extract.base_extractor import BaseExtractor
 from pipelines.load.postgres_loader import PostgresLoader
 from pipelines.quality.quality_gate import QualityGate
@@ -27,7 +22,7 @@ class Pipeline:
         transformer: BaseTransformer,
         loader: PostgresLoader,
         quality_gate: QualityGate,
-        lineage_tracker: Optional[LineageTracker] = None,
+        lineage_tracker: LineageTracker | None = None,
     ) -> None:
         """
         Initialize pipeline.
